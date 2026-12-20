@@ -1,0 +1,5 @@
+Cluster_ID,Game_Count,Share_Pct,Year_of_Release_Mean,Game_Age_Mean,Critic_Score_Mean,Critic_Count_Mean,User_Score_Mean,User_Count_Mean,Score_Diff_Mean,Top_Genre,Top_Platform,PostHoc_Avg_Sales_M,PostHoc_Hit_Rate_Pct,Cluster_Name,Description
+0,3838,28.7,1999.4,26.6,71.6,20.8,7.71,29.9,-5.52,Sports,PS,0.637,29.5,Retro & Legacy Catalog,Older generation releases (pre-2005 average) with sparse review metadata and classic console roots.
+1,7258,54.28,2009.4,16.6,69.1,21.5,7.49,32.6,-5.75,Action,DS,0.3,14.3,Mainstream Modern Releases,Post-2005 mainstream titles with solid balanced ratings and steady review coverage.
+2,1132,8.47,2009.2,16.8,59.1,19.8,4.68,71.7,12.29,Action,X360,0.418,21.5,Mixed / Niche Reception Titles,"Below-average critic or user scores with moderate engagement; often budget, licensed, or divisive titles."
+3,1144,8.56,2009.3,16.7,82.3,57.3,7.71,657.7,5.25,Action,X360,1.833,69.4,Acclaimed Blockbusters & High-Buzz Hits,High critic/user engagement (large review counts) and strong Metacritic scores; typical AAA flagship releases.

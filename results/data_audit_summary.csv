@@ -1,0 +1,17 @@
+Column,Dtype_Raw,Missing_Count,Missing_Pct,Effective_Note,Reason
+Name,object,2,0.01,,Unlisted title entry in VGChartz scrape (2 malformed rows)
+Platform,object,0,0.0,,No missing values
+Year_of_Release,float64,269,1.61,,Unreleased/TBA or unindexed release year in source scrape
+Genre,object,2,0.01,,Malformed row missing both title and genre
+Publisher,object,54,0.32,,Unknown or self-published indie/regional publisher
+NA_Sales,float64,0,0.0,,No missing values
+EU_Sales,float64,0,0.0,,No missing values
+JP_Sales,float64,0,0.0,,No missing values
+Other_Sales,float64,0,0.0,,No missing values
+Global_Sales,float64,0,0.0,,No missing values
+Critic_Score,float64,8582,51.33,,Pre-Metacritic retro games (<2000) or niche titles without sufficient critic reviews
+Critic_Count,float64,8582,51.33,,Matches missing Critic_Score (no Metacritic critic aggregation)
+User_Score,object,6704,40.1,Effective missing after 'tbd'->NaN: 9129 (54.6%),Includes missing entries plus 'tbd' (insufficient user reviews on Metacritic)
+User_Count,float64,9129,54.6,,Matches missing/'tbd' User_Score (insufficient user ratings)
+Developer,object,6623,39.61,,Studio metadata missing for older or smaller releases
+Rating,object,6769,40.49,,ESRB rating unavailable for non-North-American or pre-ESRB (pre-1994) games

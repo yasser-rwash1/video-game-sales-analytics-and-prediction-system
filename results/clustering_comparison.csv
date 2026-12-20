@@ -1,0 +1,7 @@
+Experiment,Method,Sample_Size,Mean_Time_Sec,Mean_Iterations,Inertia_Mean,Inertia_Std,Silhouette,Davies_Bouldin,Calinski_Harabasz
+E08 (Init Comparison),KMeans (k-means++),13372,0.0141,19.3,52831.58,1260.52,0.3266,,
+E08 (Init Comparison),KMeans (random),13372,0.0142,26.9,52609.15,705.39,0.3302,,
+E09 (K-Means++ vs Hierarchical),"K-Means++ (k=4, same sample)",2500,,,51536.98,0.0,0.3202,1.1283,626.59
+E09 (K-Means++ vs Hierarchical),Agglomerative (ward),2500,0.1181,,,,0.2785,1.1846,569.8
+E09 (K-Means++ vs Hierarchical),Agglomerative (complete),2500,0.1174,,,,0.3078,0.8742,274.26
+E09 (K-Means++ vs Hierarchical),Agglomerative (average),2500,0.1189,,,,0.7048,0.5957,163.99

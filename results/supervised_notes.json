@@ -1,0 +1,263 @@
+{
+  "best_regressor": "Linear Regression",
+  "best_classifier": "Logistic Regression",
+  "best_hyperparameters": {
+    "Linear Regression": {
+      "fit_intercept": "True",
+      "positive": "False"
+    },
+    "Decision Tree Regressor": {
+      "max_depth": "15",
+      "min_samples_leaf": "15",
+      "min_samples_split": "2"
+    },
+    "AdaBoost Regressor": {
+      "n_estimators": "30",
+      "loss": "linear",
+      "learning_rate": "0.01",
+      "estimator": "DecisionTreeRegressor(max_depth=3, random_state=42)"
+    },
+    "Logistic Regression": {
+      "C": "1.0",
+      "class_weight": "balanced"
+    },
+    "Decision Tree Classifier": {
+      "class_weight": "balanced",
+      "max_depth": "None",
+      "min_samples_leaf": "30",
+      "min_samples_split": "2"
+    },
+    "AdaBoost Classifier": {
+      "n_estimators": "100",
+      "learning_rate": "1.0",
+      "estimator": "DecisionTreeClassifier(max_depth=3, random_state=42)"
+    }
+  },
+  "ols_explanation": "Ordinary Least Squares (OLS) in Linear Regression finds weights w that minimize the Sum of Squared Residuals: sum((y_i - y_hat_i)^2). Because squaring penalizes large errors heavily, blockbuster outliers (like Wii Sports at 82.53M) pull linear predictions and inflate RMSE compared to MAE.",
+  "depth_study": [
+    {
+      "max_depth": 2,
+      "train_r2": 0.194,
+      "test_r2": 0.2607,
+      "train_rmse": 1.4376,
+      "test_rmse": 1.1287
+    },
+    {
+      "max_depth": 3,
+      "train_r2": 0.3081,
+      "test_r2": 0.3189,
+      "train_rmse": 1.332,
+      "test_rmse": 1.0834
+    },
+    {
+      "max_depth": 4,
+      "train_r2": 0.3698,
+      "test_r2": 0.3183,
+      "train_rmse": 1.2713,
+      "test_rmse": 1.0838
+    },
+    {
+      "max_depth": 5,
+      "train_r2": 0.4061,
+      "test_r2": 0.3534,
+      "train_rmse": 1.2341,
+      "test_rmse": 1.0556
+    },
+    {
+      "max_depth": 6,
+      "train_r2": 0.4438,
+      "test_r2": 0.3454,
+      "train_rmse": 1.1943,
+      "test_rmse": 1.0621
+    },
+    {
+      "max_depth": 8,
+      "train_r2": 0.4796,
+      "test_r2": 0.3148,
+      "train_rmse": 1.1552,
+      "test_rmse": 1.0866
+    },
+    {
+      "max_depth": 10,
+      "train_r2": 0.5133,
+      "test_r2": 0.2999,
+      "train_rmse": 1.1172,
+      "test_rmse": 1.0984
+    },
+    {
+      "max_depth": 14,
+      "train_r2": 0.5419,
+      "test_r2": 0.2982,
+      "train_rmse": 1.0839,
+      "test_rmse": 1.0997
+    },
+    {
+      "max_depth": 20,
+      "train_r2": 0.5543,
+      "test_r2": 0.3438,
+      "train_rmse": 1.0691,
+      "test_rmse": 1.0634
+    }
+  ],
+  "adaboost_grid": {
+    "n_estimators": [
+      25,
+      50,
+      100,
+      150
+    ],
+    "learning_rates": [
+      0.01,
+      0.05,
+      0.1,
+      0.3
+    ],
+    "test_rmse_matrix": [
+      [
+        1.1489,
+        1.1356,
+        1.1401,
+        1.1615
+      ],
+      [
+        1.1649,
+        1.2241,
+        1.4778,
+        1.6307
+      ],
+      [
+        1.2435,
+        1.4781,
+        1.6564,
+        1.6564
+      ],
+      [
+        1.6402,
+        1.7917,
+        1.7917,
+        1.7917
+      ]
+    ]
+  },
+  "threshold_analysis": [
+    {
+      "threshold": 0.1,
+      "precision": 0.2797,
+      "recall": 0.975,
+      "f1": 0.4347,
+      "specificity": 0.2092
+    },
+    {
+      "threshold": 0.15,
+      "precision": 0.3096,
+      "recall": 0.9588,
+      "f1": 0.468,
+      "specificity": 0.3264
+    },
+    {
+      "threshold": 0.2,
+      "precision": 0.3367,
+      "recall": 0.9438,
+      "f1": 0.4964,
+      "specificity": 0.4145
+    },
+    {
+      "threshold": 0.25,
+      "precision": 0.3612,
+      "recall": 0.9176,
+      "f1": 0.5183,
+      "specificity": 0.4888
+    },
+    {
+      "threshold": 0.3,
+      "precision": 0.3857,
+      "recall": 0.8976,
+      "f1": 0.5396,
+      "specificity": 0.5497
+    },
+    {
+      "threshold": 0.35,
+      "precision": 0.4127,
+      "recall": 0.8677,
+      "f1": 0.5594,
+      "specificity": 0.6111
+    },
+    {
+      "threshold": 0.4,
+      "precision": 0.4439,
+      "recall": 0.829,
+      "f1": 0.5781,
+      "specificity": 0.6728
+    },
+    {
+      "threshold": 0.45,
+      "precision": 0.4678,
+      "recall": 0.789,
+      "f1": 0.5874,
+      "specificity": 0.7173
+    },
+    {
+      "threshold": 0.5,
+      "precision": 0.4983,
+      "recall": 0.7416,
+      "f1": 0.5961,
+      "specificity": 0.7648
+    },
+    {
+      "threshold": 0.55,
+      "precision": 0.5373,
+      "recall": 0.7016,
+      "f1": 0.6086,
+      "specificity": 0.8097
+    },
+    {
+      "threshold": 0.6,
+      "precision": 0.5825,
+      "recall": 0.6479,
+      "f1": 0.6135,
+      "specificity": 0.8537
+    },
+    {
+      "threshold": 0.65,
+      "precision": 0.6211,
+      "recall": 0.5893,
+      "f1": 0.6047,
+      "specificity": 0.8867
+    },
+    {
+      "threshold": 0.7,
+      "precision": 0.6755,
+      "recall": 0.5406,
+      "f1": 0.6006,
+      "specificity": 0.9182
+    },
+    {
+      "threshold": 0.75,
+      "precision": 0.7214,
+      "recall": 0.4881,
+      "f1": 0.5823,
+      "specificity": 0.9406
+    },
+    {
+      "threshold": 0.8,
+      "precision": 0.7814,
+      "recall": 0.4195,
+      "f1": 0.5459,
+      "specificity": 0.963
+    },
+    {
+      "threshold": 0.85,
+      "precision": 0.8395,
+      "recall": 0.3396,
+      "f1": 0.4836,
+      "specificity": 0.9796
+    },
+    {
+      "threshold": 0.9,
+      "precision": 0.9058,
+      "recall": 0.2522,
+      "f1": 0.3945,
+      "specificity": 0.9917
+    }
+  ]
+}

@@ -1,0 +1,174 @@
+{
+  "raw_rows": 16719,
+  "raw_columns": 16,
+  "exact_duplicates": 0,
+  "key_duplicates_name_platform_year": 2,
+  "user_score_tbd_count": 2425,
+  "user_score_effective_missing_after_tbd": 9129,
+  "user_score_effective_missing_pct": 54.6,
+  "anomalous_years_gt_2016_count": 4,
+  "anomalous_years_values": [
+    {
+      "Name": "Imagine: Makeup Artist",
+      "Platform": "DS",
+      "Year_of_Release": 2020.0
+    },
+    {
+      "Name": "Phantasy Star Online 2 Episode 4: Deluxe Package",
+      "Platform": "PS4",
+      "Year_of_Release": 2017.0
+    },
+    {
+      "Name": "Phantasy Star Online 2 Episode 4: Deluxe Package",
+      "Platform": "PSV",
+      "Year_of_Release": 2017.0
+    },
+    {
+      "Name": "Brothers Conflict: Precious Baby",
+      "Platform": "PSV",
+      "Year_of_Release": 2017.0
+    }
+  ],
+  "missing_name_or_genre_rows": 2,
+  "global_sales_min": 0.01,
+  "global_sales_max": 82.53,
+  "global_sales_mean": 0.5335,
+  "global_sales_median": 0.17,
+  "hit_rate_ge_0_5m_pct": 23.96,
+  "missing_summary": [
+    {
+      "Column": "Name",
+      "Dtype_Raw": "object",
+      "Missing_Count": 2,
+      "Missing_Pct": 0.01,
+      "Effective_Note": "",
+      "Reason": "Unlisted title entry in VGChartz scrape (2 malformed rows)"
+    },
+    {
+      "Column": "Platform",
+      "Dtype_Raw": "object",
+      "Missing_Count": 0,
+      "Missing_Pct": 0.0,
+      "Effective_Note": "",
+      "Reason": "No missing values"
+    },
+    {
+      "Column": "Year_of_Release",
+      "Dtype_Raw": "float64",
+      "Missing_Count": 269,
+      "Missing_Pct": 1.61,
+      "Effective_Note": "",
+      "Reason": "Unreleased/TBA or unindexed release year in source scrape"
+    },
+    {
+      "Column": "Genre",
+      "Dtype_Raw": "object",
+      "Missing_Count": 2,
+      "Missing_Pct": 0.01,
+      "Effective_Note": "",
+      "Reason": "Malformed row missing both title and genre"
+    },
+    {
+      "Column": "Publisher",
+      "Dtype_Raw": "object",
+      "Missing_Count": 54,
+      "Missing_Pct": 0.32,
+      "Effective_Note": "",
+      "Reason": "Unknown or self-published indie/regional publisher"
+    },
+    {
+      "Column": "NA_Sales",
+      "Dtype_Raw": "float64",
+      "Missing_Count": 0,
+      "Missing_Pct": 0.0,
+      "Effective_Note": "",
+      "Reason": "No missing values"
+    },
+    {
+      "Column": "EU_Sales",
+      "Dtype_Raw": "float64",
+      "Missing_Count": 0,
+      "Missing_Pct": 0.0,
+      "Effective_Note": "",
+      "Reason": "No missing values"
+    },
+    {
+      "Column": "JP_Sales",
+      "Dtype_Raw": "float64",
+      "Missing_Count": 0,
+      "Missing_Pct": 0.0,
+      "Effective_Note": "",
+      "Reason": "No missing values"
+    },
+    {
+      "Column": "Other_Sales",
+      "Dtype_Raw": "float64",
+      "Missing_Count": 0,
+      "Missing_Pct": 0.0,
+      "Effective_Note": "",
+      "Reason": "No missing values"
+    },
+    {
+      "Column": "Global_Sales",
+      "Dtype_Raw": "float64",
+      "Missing_Count": 0,
+      "Missing_Pct": 0.0,
+      "Effective_Note": "",
+      "Reason": "No missing values"
+    },
+    {
+      "Column": "Critic_Score",
+      "Dtype_Raw": "float64",
+      "Missing_Count": 8582,
+      "Missing_Pct": 51.33,
+      "Effective_Note": "",
+      "Reason": "Pre-Metacritic retro games (<2000) or niche titles without sufficient critic reviews"
+    },
+    {
+      "Column": "Critic_Count",
+      "Dtype_Raw": "float64",
+      "Missing_Count": 8582,
+      "Missing_Pct": 51.33,
+      "Effective_Note": "",
+      "Reason": "Matches missing Critic_Score (no Metacritic critic aggregation)"
+    },
+    {
+      "Column": "User_Score",
+      "Dtype_Raw": "object",
+      "Missing_Count": 6704,
+      "Missing_Pct": 40.1,
+      "Effective_Note": "Effective missing after 'tbd'->NaN: 9129 (54.6%)",
+      "Reason": "Includes missing entries plus 'tbd' (insufficient user reviews on Metacritic)"
+    },
+    {
+      "Column": "User_Count",
+      "Dtype_Raw": "float64",
+      "Missing_Count": 9129,
+      "Missing_Pct": 54.6,
+      "Effective_Note": "",
+      "Reason": "Matches missing/'tbd' User_Score (insufficient user ratings)"
+    },
+    {
+      "Column": "Developer",
+      "Dtype_Raw": "object",
+      "Missing_Count": 6623,
+      "Missing_Pct": 39.61,
+      "Effective_Note": "",
+      "Reason": "Studio metadata missing for older or smaller releases"
+    },
+    {
+      "Column": "Rating",
+      "Dtype_Raw": "object",
+      "Missing_Count": 6769,
+      "Missing_Pct": 40.49,
+      "Effective_Note": "",
+      "Reason": "ESRB rating unavailable for non-North-American or pre-ESRB (pre-1994) games"
+    }
+  ],
+  "cleaned_rows": 16716,
+  "cleaned_columns": 14,
+  "cleaned_missing_total": 0,
+  "train_rows": 13372,
+  "test_rows": 3344,
+  "transformed_feature_count": 181
+}
