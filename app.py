@@ -1,16 +1,15 @@
 """Member 5 (Deployment Lead): 4-Page Streamlit Web Application.
 
 Pages:
-  1. Overview & EDA (Dataset stats, 8 interactive Plotly charts, Before/After cleaning, 10 Q&As, 5 Insights)
-  2. Single Prediction (Interactive form -> Game_Age & Score_Diff -> Sales, Is_Hit + Prob, Cluster + Profile)
-  3. Batch Prediction (Robust CSV upload handling missing values, 'tbd', unseen categories, shuffled cols)
-  4. Model Comparison (E01-E09 tables, Supervised & Clustering metrics, and diagnostic plots)
+  1. Overview & EDA (Problem definition, dataset stats, 8 interactive Plotly charts, Before/After cleaning, 10 Q&As, 5 Insights)
+  2. Single Prediction (Model selector, input validation, Game_Age & Score_Diff, Sales, Hit + Prob, Cluster + 2D PCA, Local XAI)
+  3. Batch Prediction (Model selector, strict CSV validation, missing/'tbd'/unseen handling, CSV export)
+  4. Model Comparison (E01-E09 tables, Dynamic Threshold Confusion Matrix on Test Set, Auto-Selection, XAI, Robustness, Diagnostics)
 """
 
 from __future__ import annotations
 
 import json
-from pathlib import Path
 
 import joblib
 import numpy as np
@@ -32,8 +31,9 @@ from src.config import (
     MODELS_DIR,
     PREPROCESSOR_PATH,
     RAW_DATA_PATH,
-    REFERENCE_YEAR,
     RESULTS_DIR,
+    TARGET_CLF,
+    TEST_DATA_PATH,
 )
 from src.feature_engineering import compute_engineered_columns
 
@@ -45,29 +45,44 @@ st.set_page_config(
     initial_sidebar_state="expanded",
 )
 
+REG_MODEL_FILES = {
+    "Best (5-Fold CV Auto-Selected)": "best_regressor.pkl",
+    "Linear Regression (Tuned)": "linear_regression.pkl",
+    "Decision Tree Regressor (Tuned)": "decision_tree_regressor.pkl",
+    "AdaBoost Regressor (Tuned)": "adaboost_regressor.pkl",
+}
+
+CLF_MODEL_FILES = {
+    "Best (5-Fold CV Auto-Selected)": "best_classifier.pkl",
+    "Logistic Regression (Tuned)": "logistic_regression.pkl",
+    "Decision Tree Classifier (Tuned)": "decision_tree_classifier.pkl",
+    "AdaBoost Classifier (Tuned)": "adaboost_classifier.pkl",
+}
+
 
 @st.cache_data
 def load_datasets():
-    """Load raw and cleaned datasets for EDA and dropdown reference options."""
+    """Load raw, cleaned EDA, and test evaluation datasets."""
     raw_df = pd.read_csv(RAW_DATA_PATH)
     eda_df = pd.read_csv(EDA_DATA_PATH)
-    return raw_df, eda_df
+    test_df = pd.read_csv(TEST_DATA_PATH)
+    return raw_df, eda_df, test_df
 
 
 @st.cache_resource
 def load_artifacts():
-    """Load fitted preprocessing pipeline, supervised models, and clustering artifacts."""
+    """Load fitted preprocessing pipeline, all supervised models, and clustering artifacts."""
     preprocessor = joblib.load(PREPROCESSOR_PATH)
-    best_reg = joblib.load(MODELS_DIR / "best_regressor.pkl")
-    best_clf = joblib.load(MODELS_DIR / "best_classifier.pkl")
+    reg_models = {label: joblib.load(MODELS_DIR / fname) for label, fname in REG_MODEL_FILES.items()}
+    clf_models = {label: joblib.load(MODELS_DIR / fname) for label, fname in CLF_MODEL_FILES.items()}
     kmeans_model = joblib.load(KMEANS_MODEL_PATH)
     clustering_scaler = joblib.load(CLUSTERING_SCALER_PATH)
     clustering_pca = joblib.load(CLUSTERING_PCA_PATH)
     clustering_meta = joblib.load(CLUSTERING_METADATA_PATH)
     return {
         "preprocessor": preprocessor,
-        "best_reg": best_reg,
-        "best_clf": best_clf,
+        "reg_models": reg_models,
+        "clf_models": clf_models,
         "kmeans": kmeans_model,
         "clustering_scaler": clustering_scaler,
         "clustering_pca": clustering_pca,
@@ -104,13 +119,19 @@ def load_reports_and_tables():
 
 
 def predict_dataframe(
-    input_df: pd.DataFrame, artifacts: dict, threshold: float = 0.50
+    input_df: pd.DataFrame,
+    artifacts: dict,
+    reg_choice: str = "Best (5-Fold CV Auto-Selected)",
+    clf_choice: str = "Best (5-Fold CV Auto-Selected)",
+    threshold: float = 0.50,
 ) -> pd.DataFrame:
-    """Run leakage-free preprocessing, regression, hit classification, and clustering on any DataFrame."""
-    # Ensure input DataFrame passes cleanly through both supervised and clustering pipelines
+    """Run leakage-free preprocessing, selected regression & classification models, and clustering."""
     X_trans = artifacts["preprocessor"].transform(input_df)
-    sales_pred = np.clip(artifacts["best_reg"].predict(X_trans), 0.0, None)
-    hit_prob = artifacts["best_clf"].predict_proba(X_trans)[:, 1]
+    reg_model = artifacts["reg_models"][reg_choice]
+    clf_model = artifacts["clf_models"][clf_choice]
+
+    sales_pred = np.clip(reg_model.predict(X_trans), 0.0, None)
+    hit_prob = clf_model.predict_proba(X_trans)[:, 1]
     hit_pred = (hit_prob >= threshold).astype(int)
 
     X_clust = artifacts["clustering_scaler"].transform(input_df)
@@ -119,7 +140,6 @@ def predict_dataframe(
     cluster_names = [cluster_map[int(c)]["name"] for c in cluster_ids]
     cluster_descs = [cluster_map[int(c)]["description"] for c in cluster_ids]
 
-    # Compute Game_Age & Score_Diff for transparent reporting
     sanitized = artifacts["preprocessor"].named_steps["sanitizer"].transform(input_df)
     engineered = compute_engineered_columns(sanitized)
 
@@ -140,24 +160,36 @@ def predict_dataframe(
 # SIDEBAR NAVIGATION
 # =============================================================================
 st.sidebar.title("Navigation")
+_PAGE_OPTIONS = [
+    "1. Overview & EDA",
+    "2. Single Prediction",
+    "3. Batch Prediction (CSV Upload)",
+    "4. Model Comparison",
+]
+_QP_MAP = {
+    "1": _PAGE_OPTIONS[0],
+    "2": _PAGE_OPTIONS[1],
+    "3": _PAGE_OPTIONS[2],
+    "4": _PAGE_OPTIONS[3],
+}
+_qp_page = st.query_params.get("page", "1")
+_default_idx = _PAGE_OPTIONS.index(_QP_MAP.get(str(_qp_page), _PAGE_OPTIONS[0]))
 page = st.sidebar.radio(
     "Select Page",
-    [
-        "1. Overview & EDA",
-        "2. Single Prediction",
-        "3. Batch Prediction (CSV Upload)",
-        "4. Model Comparison",
-    ],
+    _PAGE_OPTIONS,
+    index=_default_idx,
 )
 
-raw_df, eda_df = load_datasets()
+raw_df, eda_df, test_df = load_datasets()
 artifacts = load_artifacts()
 reports = load_reports_and_tables()
 
 st.sidebar.markdown("---")
+best_reg_label = reports["auto_sel"].get("selected_best_regressor", reports["sup_notes"]["best_regressor"])
+best_clf_label = reports["auto_sel"].get("selected_best_classifier", reports["sup_notes"]["best_classifier"])
 st.sidebar.info(
-    f"**Best Regressor:** {reports['sup_notes']['best_regressor']}\n\n"
-    f"**Best Classifier:** {reports['sup_notes']['best_classifier']}\n\n"
+    f"**Auto-Selected Regressor (CV):** {best_reg_label}\n\n"
+    f"**Auto-Selected Classifier (CV):** {best_clf_label}\n\n"
     f"**Clustering:** K-Means++ (k={artifacts['clustering_meta']['k']})"
 )
 
@@ -168,11 +200,12 @@ st.sidebar.info(
 if page == "1. Overview & EDA":
     st.title("Video Game Sales Analytics & Prediction System")
     st.markdown(
-        "End-to-end Machine Learning system analyzing historical VGChartz & Metacritic data "
-        "to forecast **Global Sales**, classify **Commercial Hits (>= 0.5M)**, and segment games via **Unsupervised Clustering**."
+        "**Benha University | Faculty of Computers & Artificial Intelligence | Scientific Computing Department**\n\n"
+        "End-to-end, leakage-free Machine Learning system built on VGChartz & Metacritic data to forecast "
+        "**Global Sales (Regression)**, classify **Commercial Hits >= 0.5M (Classification)**, and segment titles "
+        "into market profiles (**Unsupervised Clustering**) for game publishers, studios, and analysts."
     )
 
-    # Top KPI Metrics
     audit = reports["audit"]
     c1, c2, c3, c4, c5 = st.columns(5)
     c1.metric("Raw Rows", f"{audit['raw_rows']:,}")
@@ -187,6 +220,7 @@ if page == "1. Overview & EDA":
             "Before vs After Cleaning",
             "10 Analytical Q&As",
             "5 Actionable Insights",
+            "Cluster Profiles",
         ]
     )
 
@@ -245,6 +279,12 @@ if page == "1. Overview & EDA":
         for ins in reports["eda_text"]["insights"]:
             st.success(f"**{ins['id']} — {ins['title']}**\n\n{ins['detail']}")
 
+    with tabs[4]:
+        st.subheader("Unsupervised K-Means++ Market Segments (k = 4)")
+        st.dataframe(reports["clust_prof"], use_container_width=True)
+        if (FIGURES_DIR / "clustering_pca_2d.png").exists():
+            st.image(str(FIGURES_DIR / "clustering_pca_2d.png"), use_container_width=True)
+
 
 # =============================================================================
 # PAGE 2: SINGLE PREDICTION
@@ -252,10 +292,15 @@ if page == "1. Overview & EDA":
 elif page == "2. Single Prediction":
     st.title("Single Game Sales, Hit & Cluster Prediction")
     st.markdown(
-        "Enter the specifications of a new or upcoming video game. "
-        "The system automatically computes `Game_Age` and `Score_Diff`, applies the trained `Pipeline`, "
-        "and generates sales, Hit probability, and cluster segmentation."
+        "Select any trained Regression and Classification model, enter game specifications, and inspect "
+        "predictions, cluster assignment, and local **Explainable AI (XAI)** feature contributions."
     )
+
+    sel_col1, sel_col2 = st.columns(2)
+    with sel_col1:
+        reg_choice = st.selectbox("Regression Model (Global Sales)", list(REG_MODEL_FILES.keys()))
+    with sel_col2:
+        clf_choice = st.selectbox("Classification Model (Hit Prediction)", list(CLF_MODEL_FILES.keys()))
 
     platforms = sorted(eda_df["Platform"].dropna().unique().tolist())
     genres = sorted(eda_df["Genre"].dropna().unique().tolist())
@@ -272,7 +317,7 @@ elif page == "2. Single Prediction":
         with c1:
             platform = st.selectbox("Platform", platforms, index=platforms.index("PS4") if "PS4" in platforms else 0)
             genre = st.selectbox("Genre", genres, index=genres.index("Action") if "Action" in genres else 0)
-            year = st.number_input("Year of Release", min_value=1980, max_value=2026, value=2016, step=1)
+            year = st.number_input("Year of Release", min_value=1975, max_value=2026, value=2016, step=1)
             rating = st.selectbox("ESRB Rating", ratings, index=ratings.index("M") if "M" in ratings else 0)
         with c2:
             publisher = st.selectbox("Publisher", top_publishers)
@@ -280,8 +325,8 @@ elif page == "2. Single Prediction":
             critic_score = st.slider("Critic Score (0 - 100)", min_value=0, max_value=100, value=82)
             user_score = st.slider("User Score (0.0 - 10.0)", min_value=0.0, max_value=10.0, value=8.0, step=0.1)
         with c3:
-            critic_count = st.number_input("Critic Review Count", min_value=1, max_value=200, value=45, step=1)
-            user_count = st.number_input("User Review Count", min_value=1, max_value=15000, value=350, step=10)
+            critic_count = st.number_input("Critic Review Count", min_value=1, max_value=500, value=45, step=1)
+            user_count = st.number_input("User Review Count", min_value=1, max_value=25000, value=350, step=10)
             decision_threshold = st.slider(
                 "Hit Decision Threshold", min_value=0.10, max_value=0.90, value=0.50, step=0.05
             )
@@ -289,6 +334,12 @@ elif page == "2. Single Prediction":
         submitted = st.form_submit_button("Predict Game Performance", type="primary")
 
     if submitted:
+        if year > 2016:
+            st.warning(
+                f"Year_of_Release={year} is post-2016 (beyond the original 2016 scrape window); "
+                "the pipeline safely imputes Year_of_Release to the training median while preserving all other inputs."
+            )
+
         single_df = pd.DataFrame(
             [
                 {
@@ -305,7 +356,13 @@ elif page == "2. Single Prediction":
                 }
             ]
         )
-        res = predict_dataframe(single_df, artifacts, threshold=decision_threshold).iloc[0]
+        res = predict_dataframe(
+            single_df,
+            artifacts,
+            reg_choice=reg_choice,
+            clf_choice=clf_choice,
+            threshold=decision_threshold,
+        ).iloc[0]
 
         st.markdown("### Prediction Results")
         m1, m2, m3, m4 = st.columns(4)
@@ -323,7 +380,7 @@ elif page == "2. Single Prediction":
             f"{res['Cluster_Description']}"
         )
 
-        # Show 2D PCA placement of the new game relative to cluster centroids
+        # 2D PCA Cluster Space Plot
         X_new_clust = artifacts["clustering_scaler"].transform(single_df)
         new_pca = artifacts["clustering_pca"].transform(X_new_clust)[0]
         centers_pca = artifacts["clustering_pca"].transform(artifacts["kmeans"].cluster_centers_)
@@ -336,7 +393,7 @@ elif page == "2. Single Prediction":
                     x=[centers_pca[cid, 0]],
                     y=[centers_pca[cid, 1]],
                     mode="markers+text",
-                    marker=dict(size=18, symbol="diamond"),
+                    marker=dict(size=16, symbol="diamond"),
                     text=[f"C{cid}: {info['name']}"],
                     textposition="top center",
                     name=f"Centroid {cid}",
@@ -358,7 +415,6 @@ elif page == "2. Single Prediction":
             xaxis_title="PCA Component 1",
             yaxis_title="PCA Component 2",
             template="plotly_white",
-            height=420,
         )
         st.plotly_chart(fig_pca, use_container_width=True)
 
@@ -369,9 +425,15 @@ elif page == "2. Single Prediction":
 elif page == "3. Batch Prediction (CSV Upload)":
     st.title("Batch Prediction (Fault-Tolerant CSV Upload)")
     st.markdown(
-        "Upload any CSV file containing game metadata. The pipeline automatically handles **missing values**, "
-        "**`'tbd'` strings**, **unseen categories**, **shuffled column order**, and **missing/extra columns** without crashing."
+        "Upload any CSV file containing game metadata. The pipeline validates the schema, handles **missing values**, "
+        "**`'tbd'` strings**, **unseen categories**, **shuffled column order**, and **missing/extra columns** gracefully."
     )
+
+    sel_b1, sel_b2 = st.columns(2)
+    with sel_b1:
+        batch_reg_choice = st.selectbox("Regression Model", list(REG_MODEL_FILES.keys()), key="batch_reg")
+    with sel_b2:
+        batch_clf_choice = st.selectbox("Classification Model", list(CLF_MODEL_FILES.keys()), key="batch_clf")
 
     col_u1, col_u2 = st.columns([2, 1])
     with col_u1:
@@ -391,61 +453,85 @@ elif page == "3. Batch Prediction (CSV Upload)":
     if uploaded_file is not None:
         try:
             batch_df = pd.read_csv(uploaded_file)
-            st.success(f"Loaded uploaded CSV: {batch_df.shape[0]} rows x {batch_df.shape[1]} columns.")
         except Exception as exc:
-            st.error(f"Could not parse CSV file: {exc}")
+            st.error(f"Invalid CSV file format: could not parse file ({exc}). Please upload a valid UTF-8 CSV.")
+            batch_df = None
     elif use_demo and DEMO_DATA_PATH.exists():
         batch_df = pd.read_csv(DEMO_DATA_PATH)
-        st.success(f"Loaded `demo_test_games.csv`: {batch_df.shape[0]} rows x {batch_df.shape[1]} columns.")
+        st.info(f"Loaded committee demonstration file `demo_test_games.csv` ({len(batch_df)} rows).")
 
     if batch_df is not None:
-        with st.expander("Preview Raw Uploaded Data", expanded=False):
-            st.dataframe(batch_df.head(25), use_container_width=True)
-
-        threshold_batch = st.slider(
-            "Hit Classification Threshold", min_value=0.10, max_value=0.90, value=0.50, step=0.05
-        )
-        results_df = predict_dataframe(batch_df, artifacts, threshold=threshold_batch)
-
-        b1, b2, b3, b4 = st.columns(4)
-        b1.metric("Rows Processed", f"{len(results_df):,}")
-        b2.metric("Predicted Hits", f"{int(results_df['Predicted_Is_Hit'].sum()):,}")
-        b3.metric("Avg Predicted Sales", f"{results_df['Predicted_Global_Sales_M'].mean():.2f} M")
-        b4.metric("Errors / Crashes", "0")
-
-        st.subheader("Prediction Results")
-        st.dataframe(results_df, use_container_width=True)
-
-        col_c1, col_c2 = st.columns(2)
-        with col_c1:
-            fig_hist = px.histogram(
-                results_df,
-                x="Predicted_Global_Sales_M",
-                color="Hit_Label",
-                title="Batch Predicted Sales Distribution",
-                template="plotly_white",
+        recognized_cols = [c for c in ALL_INPUT_FEATURES if c in batch_df.columns]
+        if batch_df.empty:
+            st.error("The uploaded CSV contains 0 rows. Please upload a non-empty dataset.")
+        elif len(recognized_cols) == 0:
+            st.error(
+                "Unsupported CSV schema: none of the expected game columns "
+                f"({', '.join(ALL_INPUT_FEATURES)}) were found in your file."
             )
-            st.plotly_chart(fig_hist, use_container_width=True)
-        with col_c2:
-            clust_counts = results_df["Cluster_Name"].value_counts().reset_index()
-            clust_counts.columns = ["Cluster_Name", "Count"]
-            fig_cl = px.bar(
-                clust_counts,
-                x="Cluster_Name",
-                y="Count",
-                title="Batch Cluster Distribution",
-                template="plotly_white",
-            )
-            st.plotly_chart(fig_cl, use_container_width=True)
+        else:
+            missing_cols = [c for c in ALL_INPUT_FEATURES if c not in batch_df.columns]
+            tbd_hits = int((batch_df.get("User_Score", pd.Series(dtype=str)).astype(str).str.lower() == "tbd").sum())
+            missing_cells = int(batch_df[recognized_cols].isna().sum().sum())
+            if missing_cols or tbd_hits > 0 or missing_cells > 0:
+                st.warning(
+                    f"Input sanitization report: {len(recognized_cols)}/{len(ALL_INPUT_FEATURES)} schema columns matched; "
+                    f"{len(missing_cols)} missing columns auto-filled; {tbd_hits} `'tbd'` scores & {missing_cells} missing cells imputed safely."
+                )
 
-        csv_bytes = results_df.to_csv(index=False).encode("utf-8")
-        st.download_button(
-            label="Download Predictions as CSV",
-            data=csv_bytes,
-            file_name="predicted_video_games.csv",
-            mime="text/csv",
-            type="primary",
-        )
+            with st.expander("Preview Raw Uploaded Data", expanded=False):
+                st.dataframe(batch_df.head(25), use_container_width=True)
+
+            threshold_batch = st.slider(
+                "Hit Classification Threshold", min_value=0.10, max_value=0.90, value=0.50, step=0.05
+            )
+            results_df = predict_dataframe(
+                batch_df,
+                artifacts,
+                reg_choice=batch_reg_choice,
+                clf_choice=batch_clf_choice,
+                threshold=threshold_batch,
+            )
+
+            b1, b2, b3, b4 = st.columns(4)
+            b1.metric("Rows Processed", f"{len(results_df):,}")
+            b2.metric("Predicted Hits", f"{int(results_df['Predicted_Is_Hit'].sum()):,}")
+            b3.metric("Avg Predicted Sales", f"{results_df['Predicted_Global_Sales_M'].mean():.2f} M")
+            b4.metric("Errors / Crashes", "0")
+
+            st.subheader("Prediction Results")
+            st.dataframe(results_df, use_container_width=True)
+
+            col_c1, col_c2 = st.columns(2)
+            with col_c1:
+                fig_hist = px.histogram(
+                    results_df,
+                    x="Predicted_Global_Sales_M",
+                    color="Hit_Label",
+                    title="Batch Predicted Sales Distribution",
+                    template="plotly_white",
+                )
+                st.plotly_chart(fig_hist, use_container_width=True)
+            with col_c2:
+                clust_counts = results_df["Cluster_Name"].value_counts().reset_index()
+                clust_counts.columns = ["Cluster_Name", "Count"]
+                fig_cl = px.bar(
+                    clust_counts,
+                    x="Cluster_Name",
+                    y="Count",
+                    title="Batch Cluster Distribution",
+                    template="plotly_white",
+                )
+                st.plotly_chart(fig_cl, use_container_width=True)
+
+            csv_bytes = results_df.to_csv(index=False).encode("utf-8")
+            st.download_button(
+                label="Download Predictions as CSV",
+                data=csv_bytes,
+                file_name="predicted_video_games.csv",
+                mime="text/csv",
+                type="primary",
+            )
 
 
 # =============================================================================
@@ -454,8 +540,8 @@ elif page == "3. Batch Prediction (CSV Upload)":
 elif page == "4. Model Comparison":
     st.title("Experiments & Model Comparison (E01 - E09)")
     st.markdown(
-        "Complete empirical evaluation across **Preprocessing (Member 1)**, "
-        "**Supervised Regression & Classification (Member 3)**, and **Unsupervised Clustering (Member 4)**."
+        "Complete empirical evaluation across **Preprocessing (E01–E05)**, **Supervised Models (E06–E07)**, "
+        "and **Clustering (E08–E09)**."
     )
 
     comp_tabs = st.tabs(
@@ -472,14 +558,14 @@ elif page == "4. Model Comparison":
         st.dataframe(reports["prep_exp"], use_container_width=True)
 
     with comp_tabs[1]:
-        st.subheader("Member 3: Supervised Models Comparison (Test Set Metrics, Timing & Size)")
+        st.subheader("Member 3: Supervised Models Comparison (CV Val Score, Test Metrics, Timing & Size)")
         sup_df = reports["sup_comp"]
         st.markdown("**Regression Models (Global_Sales)**")
-        reg_cols = ["Model", "Setting", "MAE", "MSE", "RMSE", "R2", "Train_Time_Sec", "Predict_Time_Sec", "Model_Size_KB"]
+        reg_cols = [c for c in ["Model", "Setting", "CV_Val_Score", "MAE", "MSE", "RMSE", "R2", "Train_Time_Sec", "Predict_Time_Sec", "Model_Size_KB"] if c in sup_df.columns]
         st.dataframe(sup_df[sup_df["Task"] == "Regression"][reg_cols], use_container_width=True)
 
         st.markdown("**Classification Models (Is_Hit >= 0.5M)**")
-        clf_cols = ["Model", "Setting", "Accuracy", "Precision", "Recall", "F1", "Specificity", "ROC_AUC", "Train_Time_Sec", "Predict_Time_Sec", "Model_Size_KB"]
+        clf_cols = [c for c in ["Model", "Setting", "CV_Val_Score", "Accuracy", "Precision", "Recall", "F1", "Specificity", "ROC_AUC", "Train_Time_Sec", "Predict_Time_Sec", "Model_Size_KB"] if c in sup_df.columns]
         st.dataframe(sup_df[sup_df["Task"] == "Classification"][clf_cols], use_container_width=True)
 
         st.markdown("**Best Tuned Hyperparameters (5-Fold CV)**")

@@ -1,6 +1,6 @@
 {
-  "best_regressor": "Linear Regression",
-  "best_classifier": "Logistic Regression",
+  "best_regressor": "Decision Tree Regressor",
+  "best_classifier": "AdaBoost Classifier",
   "best_hyperparameters": {
     "Linear Regression": {
       "fit_intercept": "True",

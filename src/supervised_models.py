@@ -110,6 +110,8 @@ def run_member3_supervised() -> None:
     tuned_reg_models: dict[str, Any] = {}
     tuned_clf_models: dict[str, Any] = {}
     best_params_log: dict[str, Any] = {}
+    cv_reg_rmse: dict[str, float] = {}
+    cv_clf_auc: dict[str, float] = {}
 
     # =========================================================================
     # PART A: REGRESSION MODELS (Predicting Global_Sales)
@@ -214,12 +216,15 @@ def run_member3_supervised() -> None:
 
         tuned_reg_models[name] = best_est
         best_params_log[name] = {k: str(v) for k, v in search_est.best_params_.items()}
+        cv_rmse = round(float(-search_est.best_score_), 4)
+        cv_reg_rmse[name] = cv_rmse
 
         comparison_rows.append(
             {
                 "Task": "Regression",
                 "Model": name,
                 "Setting": "Tuned (5-Fold CV)",
+                "CV_Val_Score": cv_rmse,
                 **_regression_metrics(y_reg_test, tuned_pred),
                 "Accuracy": np.nan,
                 "Precision": np.nan,
@@ -233,11 +238,10 @@ def run_member3_supervised() -> None:
             }
         )
 
-    # Select best regressor by lowest Test RMSE among tuned models
-    reg_df_tmp = pd.DataFrame([r for r in comparison_rows if r["Task"] == "Regression" and r["Setting"] == "Tuned (5-Fold CV)"])
-    best_reg_name = str(reg_df_tmp.sort_values("RMSE").iloc[0]["Model"])
+    # Select best regressor strictly by 5-Fold CV validation RMSE (NOT test results)
+    best_reg_name = min(cv_reg_rmse, key=cv_reg_rmse.get)
     joblib.dump(tuned_reg_models[best_reg_name], MODELS_DIR / "best_regressor.pkl")
-    print(f"Best Regressor selected: {best_reg_name}")
+    print(f"Best Regressor selected via 5-Fold CV RMSE: {best_reg_name} ({cv_reg_rmse[best_reg_name]})")
 
     # =========================================================================
     # PART B: CLASSIFICATION MODELS (Predicting Is_Hit)
@@ -340,12 +344,15 @@ def run_member3_supervised() -> None:
 
         tuned_clf_models[name] = best_est
         best_params_log[name] = {k: str(v) for k, v in search_est.best_params_.items()}
+        cv_auc = round(float(search_est.best_score_), 4)
+        cv_clf_auc[name] = cv_auc
 
         comparison_rows.append(
             {
                 "Task": "Classification",
                 "Model": name,
                 "Setting": "Tuned (5-Fold CV)",
+                "CV_Val_Score": cv_auc,
                 "MAE": np.nan,
                 "MSE": np.nan,
                 "RMSE": np.nan,
@@ -357,10 +364,10 @@ def run_member3_supervised() -> None:
             }
         )
 
-    clf_df_tmp = pd.DataFrame([r for r in comparison_rows if r["Task"] == "Classification" and r["Setting"] == "Tuned (5-Fold CV)"])
-    best_clf_name = str(clf_df_tmp.sort_values("ROC_AUC", ascending=False).iloc[0]["Model"])
+    # Select best classifier strictly by 5-Fold CV validation ROC-AUC (NOT test results)
+    best_clf_name = max(cv_clf_auc, key=cv_clf_auc.get)
     joblib.dump(tuned_clf_models[best_clf_name], MODELS_DIR / "best_classifier.pkl")
-    print(f"Best Classifier selected: {best_clf_name}")
+    print(f"Best Classifier selected via 5-Fold CV ROC-AUC: {best_clf_name} ({cv_clf_auc[best_clf_name]})")
 
     # Save full comparison table
     comparison_df = pd.DataFrame(comparison_rows)
