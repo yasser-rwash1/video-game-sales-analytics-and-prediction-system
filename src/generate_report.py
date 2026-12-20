@@ -1,4 +1,4 @@
-"""Member 5 (Report Lead): Generate the complete PDF Technical Report using fpdf2."""
+"""Generate the complete PDF Technical Report using fpdf2."""
 
 from __future__ import annotations
 
@@ -151,20 +151,6 @@ def generate_technical_report() -> Path:
     pdf.cell(0, 8, "End-to-End Machine Learning, EDA, Clustering & Streamlit Deployment Report", align="C", new_x="LMARGIN", new_y="NEXT")
 
     pdf.set_y(85)
-    pdf.sub_title("Team Members, Student IDs & Role Allocation")
-    team_rows = [
-        ["Member 1", "[Student Name 1]", "[ID-001]", "Preprocessing & Data Engineer (Pipeline, Leakage, E01-E05)"],
-        ["Member 2", "[Student Name 2]", "[ID-002]", "EDA & Data Analyst (10 Q&As, 5 Insights, 8 Plotly Charts)"],
-        ["Member 3", "[Student Name 3]", "[ID-003]", "Supervised ML Engineer (Reg & Clf, 5-Fold CV, E06-E07)"],
-        ["Member 4", "[Student Name 4]", "[ID-004]", "Clustering Specialist (K-Means++, Hierarchical, E08-E09, PCA)"],
-        ["Member 5", "[Student Name 5]", "[ID-005]", "Deployment, GitHub & Report Lead (Streamlit App, Demo, PDF)"],
-    ]
-    pdf.add_table(
-        ["Role #", "Member Name", "Student ID", "Responsibilities & Deliverables"],
-        team_rows,
-        [22, 42, 26, 100],
-        font_size=8.5,
-    )
 
     pdf.sub_title("Executive Summary")
     pdf.body_text(
@@ -180,10 +166,10 @@ def generate_technical_report() -> Path:
     )
 
     # =========================================================================
-    # SECTION 1: MEMBER 1 - DATA AUDIT & PREPROCESSING (E01-E05)
+    # SECTION 1: DATA AUDIT & PREPROCESSING (E01-E05)
     # =========================================================================
     pdf.add_page()
-    pdf.section_title("1. Member 1: Data Audit, Preprocessing & Experiments (E01-E05)")
+    pdf.section_title("1. Data Audit, Preprocessing & Experiments (E01-E05)")
     pdf.body_text(
         f"Raw shape: {audit['raw_rows']:,} rows x {audit['raw_columns']} columns. "
         f"Exact duplicates: {audit['exact_duplicates']}; (Name, Platform, Year) duplicates: {audit['key_duplicates_name_platform_year']}. "
@@ -233,10 +219,10 @@ def generate_technical_report() -> Path:
     )
 
     # =========================================================================
-    # SECTION 2: MEMBER 2 - EDA, 10 Q&As & 5 INSIGHTS
+    # SECTION 2: EDA, 10 Q&As & 5 INSIGHTS
     # =========================================================================
     pdf.add_page()
-    pdf.section_title("2. Member 2: Exploratory Data Analysis, Q&A & Actionable Insights")
+    pdf.section_title("2. Exploratory Data Analysis, Q&A & Actionable Insights")
     pdf.sub_title("10 Analytical Questions & Quantitative Answers")
     for qa in eda_text["qa"]:
         pdf.set_x(pdf.l_margin)
@@ -265,13 +251,13 @@ def generate_technical_report() -> Path:
     pdf.sub_title("EDA Key Visualizations & Before/After Cleaning Comparison")
     pdf.add_figure(FIGURES_DIR / "eda_sales_trends_platforms.png", "Figure 2.1: Historical Global Sales Evolution & Top 10 Platforms")
     pdf.add_figure(FIGURES_DIR / "eda_genre_and_scores.png", "Figure 2.2: Genre Sales Breakdown & Critic vs User Score Bubble Relationship")
-    pdf.add_figure(FIGURES_DIR / "eda_before_after_cleaning.png", "Figure 2.3: Before vs After Member 1 Cleaning (Score Distribution & Missingness)")
+    pdf.add_figure(FIGURES_DIR / "eda_before_after_cleaning.png", "Figure 2.3: Before vs After Cleaning (Score Distribution & Missingness)")
 
     # =========================================================================
-    # SECTION 3: MEMBER 3 - SUPERVISED ML ENGINEERING
+    # SECTION 3: SUPERVISED ML ENGINEERING
     # =========================================================================
     pdf.add_page()
-    pdf.section_title("3. Member 3: Supervised ML Models, 5-Fold CV & E06-E07")
+    pdf.section_title("3. Supervised ML Models, 5-Fold CV & E06-E07")
     pdf.sub_title("Regression Models Comparison (Target: Global_Sales)")
     reg_df = sup_comp[sup_comp["Task"] == "Regression"]
     reg_rows = [
@@ -334,10 +320,10 @@ def generate_technical_report() -> Path:
     pdf.add_figure(FIGURES_DIR / "clf_models_roc_comparison.png", "Figure 3.5: Tuned Classification Models ROC Comparison")
 
     # =========================================================================
-    # SECTION 4: MEMBER 4 - CLUSTERING ANALYSIS
+    # SECTION 4: CLUSTERING ANALYSIS
     # =========================================================================
     pdf.add_page()
-    pdf.section_title("4. Member 4: Unsupervised Clustering (E08-E09, Dendrogram & 2D PCA)")
+    pdf.section_title("4. Unsupervised Clustering (E08-E09, Dendrogram & 2D PCA)")
     pdf.body_text(
         "Clustering was executed strictly WITHOUT target columns (Global_Sales, Is_Hit) using standardized release, "
         "review, and engineered features. E08 compares K-Means++ vs random initialization across 10 seeds, while E09 "
@@ -390,12 +376,12 @@ def generate_technical_report() -> Path:
     pdf.add_figure(FIGURES_DIR / "clustering_pca_2d.png", "Figure 4.3: 2D PCA Cluster Projection with Centroids")
 
     # =========================================================================
-    # SECTION 5: MEMBER 5 - DEPLOYMENT, ARCHITECTURE & DEMO GUIDE
+    # SECTION 5: DEPLOYMENT, ARCHITECTURE & DEMO GUIDE
     # =========================================================================
-    pdf.section_title("5. Member 5: Streamlit Deployment, Project Organization & Live Demo")
+    pdf.section_title("5. Streamlit Deployment, Project Organization & Live Demo")
     pdf.body_text(
         "The full system is deployed in app.py as a 4-page interactive Streamlit application:\n"
-        "1) Overview & EDA: KPI cards, Member 2's 8 interactive Plotly charts, Before/After cleaning audit, 10 Q&As, and 5 Insights.\n"
+        "1) Overview & EDA: KPI cards, 8 interactive Plotly charts, Before/After cleaning audit, 10 Q&As, and 5 Insights.\n"
         "2) Single Prediction: Interactive form computing Game_Age & Score_Diff on the fly, predicting Global_Sales, Hit probability "
         "(with adjustable threshold), and Cluster assignment + 2D PCA position.\n"
         "3) Batch Prediction (CSV Upload): Fault-tolerant uploader handling missing values, 'tbd' scores, unseen categories, "

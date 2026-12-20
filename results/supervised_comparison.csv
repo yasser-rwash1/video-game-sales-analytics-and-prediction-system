@@ -1,13 +1,13 @@
 Task,Model,Setting,MAE,MSE,RMSE,R2,Accuracy,Precision,Recall,F1,Specificity,ROC_AUC,Train_Time_Sec,Predict_Time_Sec,Model_Size_KB
-Regression,Linear Regression,Default,0.4823,1.1484,1.0716,0.3335,,,,,,,0.0911,0.00141,3.36
-Regression,Linear Regression,Tuned (5-Fold CV),0.4823,1.1484,1.0716,0.3335,,,,,,,32.805,0.00116,3.36
-Regression,Decision Tree Regressor,Default,0.4588,2.9031,1.7038,-0.6847,,,,,,,0.4179,0.00282,1500.81
-Regression,Decision Tree Regressor,Tuned (5-Fold CV),0.4249,1.4017,1.1839,0.1865,,,,,,,17.421,0.00217,42.11
-Regression,AdaBoost Regressor,Default,0.8418,3.1172,1.7656,-0.809,,,,,,,0.9222,0.02151,18.17
-Regression,AdaBoost Regressor,Tuned (5-Fold CV),0.4614,1.3258,1.1514,0.2306,,,,,,,155.7001,0.07968,41.91
-Classification,Logistic Regression,Default,,,,,0.8334,0.7355,0.4757,0.5777,0.9461,0.8403,0.2466,0.00318,2.26
-Classification,Logistic Regression,Tuned (5-Fold CV),,,,,0.7593,0.4983,0.7416,0.5961,0.7648,0.8412,6.5147,0.00315,2.28
-Classification,Decision Tree Classifier,Default,,,,,0.7993,0.5851,0.5581,0.5712,0.8753,0.725,0.5098,0.00552,361.95
-Classification,Decision Tree Classifier,Tuned (5-Fold CV),,,,,0.7614,0.5013,0.7179,0.5903,0.7751,0.8251,31.2056,0.00492,46.02
-Classification,AdaBoost Classifier,Default,,,,,0.8304,0.734,0.4582,0.5642,0.9477,0.7994,2.6819,0.20029,32.63
-Classification,AdaBoost Classifier,Tuned (5-Fold CV),,,,,0.8316,0.7668,0.427,0.5485,0.9591,0.8391,167.4248,0.78483,143.57
+Regression,Linear Regression,Default,0.4823,1.1484,1.0716,0.3335,,,,,,,0.0749,0.00147,3.36
+Regression,Linear Regression,Tuned (5-Fold CV),0.4823,1.1484,1.0716,0.3335,,,,,,,49.2863,0.00214,3.36
+Regression,Decision Tree Regressor,Default,0.4588,2.9031,1.7038,-0.6847,,,,,,,0.5708,0.00319,1500.81
+Regression,Decision Tree Regressor,Tuned (5-Fold CV),0.4249,1.4017,1.1839,0.1865,,,,,,,30.844,0.00548,42.11
+Regression,AdaBoost Regressor,Default,0.8418,3.1172,1.7656,-0.809,,,,,,,3.0487,0.05255,18.17
+Regression,AdaBoost Regressor,Tuned (5-Fold CV),0.4614,1.3258,1.1514,0.2306,,,,,,,239.918,0.1206,41.91
+Classification,Logistic Regression,Default,,,,,0.8334,0.7355,0.4757,0.5777,0.9461,0.8403,0.3866,0.00443,2.26
+Classification,Logistic Regression,Tuned (5-Fold CV),,,,,0.7593,0.4983,0.7416,0.5961,0.7648,0.8412,10.5551,0.00561,2.28
+Classification,Decision Tree Classifier,Default,,,,,0.7993,0.5851,0.5581,0.5712,0.8753,0.725,0.4567,0.00541,361.95
+Classification,Decision Tree Classifier,Tuned (5-Fold CV),,,,,0.7614,0.5013,0.7179,0.5903,0.7751,0.8251,44.8796,0.00488,46.02
+Classification,AdaBoost Classifier,Default,,,,,0.8304,0.734,0.4582,0.5642,0.9477,0.7994,3.407,0.2368,32.63
+Classification,AdaBoost Classifier,Tuned (5-Fold CV),,,,,0.8316,0.7668,0.427,0.5485,0.9591,0.8391,266.1205,0.54849,143.57
