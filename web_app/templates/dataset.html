@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% block title %}Dataset & EDA — GameSales AI{% endblock %}
+
+{% block content %}
+<div class="section-header">
+  <h1>Dataset Exploration &amp; EDA</h1>
+  <p>VGChartz &amp; Metacritic Video Game Sales dataset ({{ "{:,}".format(audit.raw_rows) }} raw rows &times; {{ audit.raw_columns }} columns).</p>
+</div>
+
+<div class="grid-4">
+  <div class="card kpi-card">
+    <div class="kpi-label">Mean Global Sales</div>
+    <div class="kpi-val">${{ "%.2f"|format(audit.global_sales_mean) }}M</div>
+    <div class="kpi-sub">Median: ${{ "%.2f"|format(audit.global_sales_median) }}M (skewed)</div>
+  </div>
+  <div class="card kpi-card">
+    <div class="kpi-label">Hit Rate (&ge; 0.5M)</div>
+    <div class="kpi-val">{{ audit.hit_rate_ge_0_5m_pct }}%</div>
+    <div class="kpi-sub">Binary classification positive rate</div>
+  </div>
+  <div class="card kpi-card">
+    <div class="kpi-label">User Score 'tbd'</div>
+    <div class="kpi-val">{{ "{:,}".format(audit.user_score_tbd_count) }}</div>
+    <div class="kpi-sub">{{ audit.user_score_effective_missing_pct }}% effective missingness</div>
+  </div>
+  <div class="card kpi-card">
+    <div class="kpi-label">Transformed Features</div>
+    <div class="kpi-val">{{ audit.transformed_feature_count }}</div>
+    <div class="kpi-sub">After One-Hot &amp; Scaling</div>
+  </div>
+</div>
+
+<div class="card" style="margin-bottom: 24px;">
+  <h3>Data-Quality Audit (Before &amp; After Cleaning)</h3>
+  <div class="grid-2" style="margin-bottom: 0;">
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Column</th>
+            <th>Raw Missing</th>
+            <th>%</th>
+            <th>Reason</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in audit.missing_summary %}
+          {% if row.Missing_Count > 0 %}
+          <tr>
+            <td><code>{{ row.Column }}</code></td>
+            <td>{{ "{:,}".format(row.Missing_Count) }}</td>
+            <td>{{ row.Missing_Pct }}%</td>
+            <td style="color: var(--muted);">{{ row.Reason }}</td>
+          </tr>
+          {% endif %}
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <div>
+      <h4 style="margin-top: 0;">Cleaning &amp; Leakage Decisions</h4>
+      <ul style="color: #334155; font-size: 0.9rem; padding-left: 18px;">
+        <li>Converted <strong>{{ "{:,}".format(audit.user_score_tbd_count) }}</strong> <code>'tbd'</code> strings in <code>User_Score</code> to <code>NaN</code>.</li>
+        <li>Dropped <strong>{{ audit.missing_name_or_genre_rows }}</strong> malformed rows missing Name/Genre and <strong>1</strong> duplicate key.</li>
+        <li>Flagged <strong>{{ audit.anomalous_years_gt_2016_count }}</strong> anomalous years (&gt;2016) to <code>NaN</code> inside pipeline.</li>
+        <li>Removed regional leakage columns (<code>NA_Sales</code>, <code>EU_Sales</code>, <code>JP_Sales</code>, <code>Other_Sales</code>) &amp; <code>Name</code>.</li>
+        <li>Imputed missing numeric values with <strong>Train medians</strong> and categoricals with <code>'Unknown'</code> / Train modes (0 missing cells remaining).</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<h2 style="margin-bottom: 14px;">Interactive Charts (8 Required Visualizations)</h2>
+<div class="grid-2">
+  {% for title, fig_json in charts %}
+  <div class="card">
+    <div id="chart-{{ loop.index }}" style="width:100%; height:400px;"></div>
+  </div>
+  {% endfor %}
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <h3>10 Analytical Questions &amp; Quantitative Answers</h3>
+    {% for qa in eda_text.qa %}
+    <details class="qa-item" {% if loop.first %}open{% endif %}>
+      <summary>{{ qa.id }}: {{ qa.question }}</summary>
+      <p>{{ qa.answer }}</p>
+    </details>
+    {% endfor %}
+  </div>
+
+  <div class="card">
+    <h3>5 Actionable Business Insights</h3>
+    {% for ins in eda_text.insights %}
+    <div class="alert-info" style="margin-bottom: 12px;">
+      <strong>{{ ins.id }} — {{ ins.title }}</strong>
+      <p style="margin: 6px 0 0; font-size: 0.9rem;">{{ ins.detail }}</p>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+
+<script>
+  const chartPayloads = [
+    {% for title, fig_json in charts %}
+    { id: "chart-{{ loop.index }}", fig: {{ fig_json | safe }} }{% if not loop.last %},{% endif %}
+    {% endfor %}
+  ];
+  chartPayloads.forEach(item => {
+    Plotly.newPlot(item.id, item.fig.data, item.fig.layout, { responsive: true });
+  });
+</script>
+{% endblock %}

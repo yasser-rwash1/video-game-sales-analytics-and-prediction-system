@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}About & API — GameSales AI{% endblock %}
+
+{% block content %}
+<div class="section-header">
+  <h1>About the Project &amp; REST API</h1>
+  <p>Architecture, limitations, reproducibility guide, and JSON inference endpoints.</p>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <h3>What This System Does</h3>
+    <p>
+      Predicts global video game sales (<code>Global_Sales</code>), commercial hit probability (<code>Is_Hit &ge; 0.5M</code>),
+      and market cluster segment (<code>K-Means++ k=4</code>) using pre-release and early reception features.
+    </p>
+    <h4>Tech Stack</h4>
+    <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px;">
+      <span class="badge badge-blue">Python 3.13</span>
+      <span class="badge badge-blue">Flask</span>
+      <span class="badge badge-blue">scikit-learn</span>
+      <span class="badge badge-blue">pandas</span>
+      <span class="badge badge-blue">Plotly</span>
+      <span class="badge badge-blue">fpdf2</span>
+    </div>
+    <h4>Key Limitations</h4>
+    <ul style="color: #334155; font-size: 0.9rem; padding-left: 18px; margin-bottom: 0;">
+      <li>Historical dataset snapshot ends in December 2016 (digital-only sales not included).</li>
+      <li>Extreme sales skew (e.g., Wii Sports at 82.53M) limits linear R&sup2; compared to classification ROC-AUC (~0.84).</li>
+      <li>~51–55% missingness in Metacritic scores requires median imputation.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h3>Run It Yourself</h3>
+    <pre class="code-box"># 1. Install dependencies
+pip install -r requirements.txt
+
+# 2. (Optional) Reproduce pipelines, models &amp; PDF report
+python -m src.run_all
+
+# 3. Run automated test suite
+pytest
+
+# 4. Launch the Flask web application
+python run.py</pre>
+  </div>
+</div>
+
+<div class="card">
+  <h3>REST API Endpoints</h3>
+  <p style="color: var(--muted);">Send JSON or multipart CSV requests directly to the Flask backend.</p>
+
+  <h4>1. Health Check</h4>
+  <pre class="code-box">curl http://127.0.0.1:5000/api/health</pre>
+
+  <h4>2. Single Prediction</h4>
+  <pre class="code-box">curl -X POST http://127.0.0.1:5000/api/predict ^
+  -H "Content-Type: application/json" ^
+  -d "{\"Platform\":\"PS4\",\"Year_of_Release\":2016,\"Genre\":\"Action\",\"Publisher\":\"Nintendo\",\"Developer\":\"Nintendo\",\"Rating\":\"M\",\"Critic_Score\":88,\"Critic_Count\":60,\"User_Score\":8.5,\"User_Count\":1500}"</pre>
+
+  <h4>3. Batch CSV Prediction</h4>
+  <pre class="code-box">curl -X POST http://127.0.0.1:5000/api/predict/batch -F "file=@data/demo_test_games.csv"</pre>
+</div>
+{% endblock %}

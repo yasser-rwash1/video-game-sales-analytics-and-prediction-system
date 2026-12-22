@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% block title %}Batch CSV — GameSales AI{% endblock %}
+
+{% block content %}
+<div class="section-header">
+  <h1>Batch Prediction from CSV</h1>
+  <p>Upload any CSV file (even with missing values, 'tbd' scores, or unseen categories) to score all rows at once.</p>
+</div>
+
+{% if error_msg %}
+<div class="alert-error">
+  <strong>Validation Error:</strong> {{ error_msg }}
+</div>
+{% endif %}
+
+<div class="grid-2" style="align-items: start;">
+  <div class="card">
+    <h3>Upload CSV</h3>
+    <form method="POST" enctype="multipart/form-data">
+      <div class="form-group" style="margin-bottom: 14px;">
+        <label for="csv_file">CSV File</label>
+        <input type="file" name="csv_file" id="csv_file" accept=".csv" />
+      </div>
+
+      <div class="form-grid" style="margin-bottom: 14px;">
+        <div class="form-group">
+          <label for="reg_choice">Regression Model</label>
+          <select name="reg_choice" id="reg_choice">
+            {% for opt in reg_models %}
+            <option value="{{ opt }}" {% if opt == reg_choice %}selected{% endif %}>{{ opt }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="clf_choice">Classification Model</label>
+          <select name="clf_choice" id="clf_choice">
+            {% for opt in clf_models %}
+            <option value="{{ opt }}" {% if opt == clf_choice %}selected{% endif %}>{{ opt }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group" style="margin-bottom: 16px;">
+        <label for="threshold">Hit Threshold: <strong id="b-thr-val">{{ "%.2f"|format(threshold) }}</strong></label>
+        <input type="range" name="threshold" id="threshold" min="0.10" max="0.90" step="0.05" value="{{ threshold }}" oninput="document.getElementById('b-thr-val').innerText = parseFloat(this.value).toFixed(2)" />
+      </div>
+
+      <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+        <button type="submit" name="action" value="upload" class="btn btn-primary">Upload &amp; Predict</button>
+        <button type="submit" name="action" value="demo" class="btn btn-outline">Run Sample Demo CSV</button>
+        <a href="{{ url_for('main.download_sample', filename='demo_test_games.csv') }}" class="btn btn-outline">Download Demo CSV</a>
+      </div>
+    </form>
+  </div>
+
+  <div class="card">
+    {% if summary %}
+    <h3>Batch Results Summary</h3>
+    <div class="grid-2" style="margin-bottom: 14px;">
+      <div class="card kpi-card">
+        <div class="kpi-label">Total Games</div>
+        <div class="kpi-val">{{ summary.total }}</div>
+      </div>
+      <div class="card kpi-card">
+        <div class="kpi-label">Predicted Hits</div>
+        <div class="kpi-val">{{ summary.hits }}</div>
+      </div>
+      <div class="card kpi-card">
+        <div class="kpi-label">Avg Predicted Sales</div>
+        <div class="kpi-val">{{ summary.avg_sales }} M</div>
+      </div>
+      <div class="card kpi-card">
+        <div class="kpi-label">Total Predicted Sales</div>
+        <div class="kpi-val">{{ summary.total_sales }} M</div>
+      </div>
+    </div>
+    <form method="POST" action="{{ url_for('main.batch_download') }}">
+      <input type="hidden" name="csv_payload" value="{{ csv_payload }}" />
+      <button type="submit" class="btn btn-primary">Download Scored CSV</button>
+    </form>
+    {% else %}
+    <h3>Fault-Tolerant Schema Pipeline</h3>
+    <p style="color: var(--muted);">
+      Upload a CSV or click <strong>Run Sample Demo CSV</strong> to test edge cases including missing values,
+      <code>'tbd'</code> user scores, anomalous years, and unseen platforms.
+    </p>
+    {% endif %}
+  </div>
+</div>
+
+{% if results_rows %}
+<div class="card">
+  <h3>Predictions Table</h3>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          {% for col in columns %}
+          <th>{{ col }}</th>
+          {% endfor %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in results_rows %}
+        <tr>
+          {% for col in columns %}
+          <td>{{ row[col] }}</td>
+          {% endfor %}
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

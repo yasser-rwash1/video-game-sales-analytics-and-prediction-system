@@ -1,0 +1,163 @@
+{% extends "base.html" %}
+{% block title %}Experiments (E01–E09) — GameSales AI{% endblock %}
+
+{% block content %}
+<div class="section-header">
+  <h1>Controlled Experiments (E01 – E09)</h1>
+  <p>One factor changed at a time on the exact same Train/Test split (random_state=42).</p>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <div id="prep-chart" style="width:100%; height:360px;"></div>
+  </div>
+  <div class="card">
+    <div id="sup-chart" style="width:100%; height:360px;"></div>
+  </div>
+</div>
+
+<div class="card" style="margin-bottom: 24px;">
+  <h3>Preprocessing Experiments (E01 – E05)</h3>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Exp</th>
+          <th>Topic</th>
+          <th>Variant</th>
+          <th>Features</th>
+          <th>Time (s)</th>
+          <th>Ridge RMSE</th>
+          <th>RF RMSE</th>
+          <th>LogReg Acc</th>
+          <th>LogReg F1</th>
+          <th>LogReg AUC</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in prep_rows %}
+        <tr>
+          <td><strong>{{ r.Experiment }}</strong></td>
+          <td>{{ r.Topic }}</td>
+          <td>{{ r.Variant }}</td>
+          <td>{{ r.Output_Features }}</td>
+          <td>{{ r.Prep_Time_Sec }}</td>
+          <td>{{ r.Ridge_RMSE }}</td>
+          <td>{{ r.RF_RMSE }}</td>
+          <td>{{ r.LogReg_Accuracy }}</td>
+          <td>{{ r.LogReg_F1 }}</td>
+          <td>{{ r.LogReg_ROC_AUC }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card" style="margin-bottom: 24px;">
+  <h3>Supervised Experiments (E06: Default vs Tuned, E07: Decision Tree vs AdaBoost)</h3>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Exp</th>
+          <th>Task</th>
+          <th>Model</th>
+          <th>Setting</th>
+          <th>RMSE</th>
+          <th>R&sup2;</th>
+          <th>Accuracy</th>
+          <th>F1</th>
+          <th>ROC-AUC</th>
+          <th>Train (s)</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in sup_rows %}
+        <tr>
+          <td><strong>{{ r.Experiment }}</strong></td>
+          <td>{{ r.Task }}</td>
+          <td>{{ r.Model }}</td>
+          <td>{{ r.Setting }}</td>
+          <td>{{ r.RMSE }}</td>
+          <td>{{ r.R2 }}</td>
+          <td>{{ r.Accuracy }}</td>
+          <td>{{ r.F1 }}</td>
+          <td>{{ r.ROC_AUC }}</td>
+          <td>{{ r.Train_Time_Sec }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <h3>Clustering Experiments (E08 – E09)</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Experiment</th>
+            <th>Method</th>
+            <th>N</th>
+            <th>Silhouette</th>
+            <th>DBI</th>
+            <th>CH</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in clust_rows %}
+          <tr>
+            <td><strong>{{ r.Experiment }}</strong></td>
+            <td>{{ r.Method }}</td>
+            <td>{{ r.Sample_Size }}</td>
+            <td>{{ r.Silhouette }}</td>
+            <td>{{ r.Davies_Bouldin }}</td>
+            <td>{{ r.Calinski_Harabasz }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Cluster Profiles (k=4, Unsupervised)</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Cluster</th>
+            <th>Name</th>
+            <th>Count</th>
+            <th>Avg Critic</th>
+            <th>Avg User</th>
+            <th>Avg Year</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in prof_rows %}
+          <tr>
+            <td><strong>#{{ r.Cluster_ID }}</strong></td>
+            <td>{{ r.Cluster_Name }}</td>
+            <td>{{ r.Count }}</td>
+            <td>{{ r.Mean_Critic_Score }}</td>
+            <td>{{ r.Mean_User_Score }}</td>
+            <td>{{ r.Mean_Year }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+  const prepFig = {{ fig_prep_json | safe }};
+  const supFig = {{ fig_sup_json | safe }};
+  Plotly.newPlot("prep-chart", prepFig.data, prepFig.layout, { responsive: true });
+  Plotly.newPlot("sup-chart", supFig.data, supFig.layout, { responsive: true });
+</script>
+{% endblock %}

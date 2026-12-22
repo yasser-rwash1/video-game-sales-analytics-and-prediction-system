@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}GameSales AI — Video Game Sales Analytics{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+  <script src="https://cdn.plot.ly/plotly-2.32.0.min.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="{{ url_for('main.home') }}" class="brand">
+        <span class="brand-badge">GS</span>
+        <span>GameSales AI</span>
+      </a>
+      <nav class="nav-links">
+        <a href="{{ url_for('main.home') }}" class="{% if active == 'home' %}active{% endif %}">Home</a>
+        <a href="{{ url_for('main.dataset') }}" class="{% if active == 'dataset' %}active{% endif %}">Dataset &amp; EDA</a>
+        <a href="{{ url_for('main.predict') }}" class="{% if active == 'predict' %}active{% endif %}">Predict</a>
+        <a href="{{ url_for('main.batch') }}" class="{% if active == 'batch' %}active{% endif %}">Batch CSV</a>
+        <a href="{{ url_for('main.models') }}" class="{% if active == 'models' %}active{% endif %}">Models</a>
+        <a href="{{ url_for('main.experiments') }}" class="{% if active == 'experiments' %}active{% endif %}">Experiments</a>
+        <a href="{{ url_for('main.about') }}" class="{% if active == 'about' %}active{% endif %}">About &amp; API</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <span>End-to-End Machine Learning System &middot; Video Game Sales Analytics &amp; Prediction</span>
+      <span>Flask &middot; scikit-learn &middot; Plotly</span>
+    </div>
+  </footer>
+</body>
+</html>

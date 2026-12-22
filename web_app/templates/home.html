@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% block title %}Home — GameSales AI{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div>
+    <div class="hero-pills">
+      <span class="pill">Data Science Project</span>
+      <span class="pill">Regression &middot; Classification &middot; Clustering</span>
+    </div>
+    <h1>Predicting Video Game Sales &amp; Hit Success</h1>
+    <p>
+      An end-to-end machine learning system: raw VGChartz &amp; Metacritic data &rarr; leakage-free validation
+      &rarr; saved preprocessing pipeline &rarr; 5-fold CV tuned models &rarr; live prediction &amp; market segmentation.
+    </p>
+    <div class="hero-actions">
+      <a href="{{ url_for('main.predict') }}" class="btn btn-white">Predict one game</a>
+      <a href="{{ url_for('main.batch') }}" class="btn btn-glass">Upload a CSV</a>
+      <a href="{{ url_for('main.dataset') }}" class="btn btn-glass">Explore the dataset</a>
+    </div>
+  </div>
+
+  <div class="hero-model-card">
+    <div class="label">Selected Best Models</div>
+    <h3>{{ best_reg_name }} &amp; {{ best_clf_name }}</h3>
+    <div class="metric-row">
+      <span>Test Reg RMSE</span>
+      <strong>{{ "%.4f"|format(reg_row.RMSE) }} M</strong>
+    </div>
+    <div class="metric-row">
+      <span>Test Reg R&sup2;</span>
+      <strong>{{ "%.4f"|format(reg_row.R2) }}</strong>
+    </div>
+    <div class="metric-row">
+      <span>Test Clf ROC-AUC</span>
+      <strong>{{ "%.4f"|format(clf_row.ROC_AUC) }}</strong>
+    </div>
+    <div class="metric-row">
+      <span>Test Clf Accuracy / F1</span>
+      <strong>{{ "%.3f"|format(clf_row.Accuracy) }} / {{ "%.3f"|format(clf_row.F1) }}</strong>
+    </div>
+  </div>
+</section>
+
+<div class="grid-4">
+  <div class="card kpi-card">
+    <div class="kpi-label">Raw Games</div>
+    <div class="kpi-val">{{ "{:,}".format(audit.raw_rows) }}</div>
+    <div class="kpi-sub">{{ "{:,}".format(audit.cleaned_rows) }} rows after cleaning</div>
+  </div>
+  <div class="card kpi-card">
+    <div class="kpi-label">Input Features</div>
+    <div class="kpi-val">10 + 2</div>
+    <div class="kpi-sub">5 numeric + 5 categorical + 2 engineered</div>
+  </div>
+  <div class="card kpi-card">
+    <div class="kpi-label">Missing / TBD Resolved</div>
+    <div class="kpi-val">{{ "{:,}".format(audit.user_score_tbd_count) }}</div>
+    <div class="kpi-sub">0 missing cells after pipeline</div>
+  </div>
+  <div class="card kpi-card">
+    <div class="kpi-label">Trained Models</div>
+    <div class="kpi-val">6 + K-Means</div>
+    <div class="kpi-sub">3 Reg + 3 Clf (5-Fold CV) + k=4 Clusters</div>
+  </div>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <h3>Problem Definition</h3>
+    <p>
+      Publishers and studios need early commercial forecasts around release without relying on post-launch regional sales.
+      This system predicts <strong>Global_Sales</strong> (Regression), classifies <strong>Is_Hit (&ge; 0.5M)</strong>
+      (Classification), and segments games into <strong>4 market clusters</strong> (K-Means++).
+    </p>
+    <p style="color: var(--muted); font-size: 0.9rem; margin-bottom: 0;">
+      Regional sales columns (<code>NA_Sales</code>, <code>EU_Sales</code>, <code>JP_Sales</code>, <code>Other_Sales</code>)
+      and <code>Name</code> are strictly dropped prior to modeling to guarantee zero target leakage.
+    </p>
+  </div>
+
+  <div class="card">
+    <h3>System Workflow</h3>
+    <ol style="margin: 0; padding-left: 18px; color: #334155;">
+      <li><strong>Raw Data &amp; Audit:</strong> 16,719 rows, 2,425 <code>'tbd'</code> scores resolved, 4 future years flagged.</li>
+      <li><strong>Pipeline (Train-Only Fit):</strong> Median/mode imputation, <code>Game_Age</code> &amp; <code>Score_Diff</code>, scaling &amp; one-hot encoding.</li>
+      <li><strong>5-Fold CV Training:</strong> Tuned Linear/Logistic, Decision Trees, AdaBoost &amp; K-Means++ (k=4).</li>
+      <li><strong>Deployment:</strong> Interactive UI + REST API using saved <code>.pkl</code> artifacts with zero retraining.</li>
+    </ol>
+  </div>
+</div>
+
+<h2 style="margin-bottom: 14px;">Explore the System</h2>
+<div class="grid-4">
+  <a href="{{ url_for('main.dataset') }}" class="card explore-card">
+    <h3>Dataset &amp; EDA</h3>
+    <p style="color: var(--muted); font-size: 0.88rem; margin: 0;">
+      Data-quality audit, 8 interactive Plotly charts, 10 analytical Q&amp;As, and 5 business insights.
+    </p>
+  </a>
+  <a href="{{ url_for('main.predict') }}" class="card explore-card">
+    <h3>Predict One Game</h3>
+    <p style="color: var(--muted); font-size: 0.88rem; margin: 0;">
+      Predict Global Sales, Hit probability, Cluster segment, and 2D PCA position with model selection.
+    </p>
+  </a>
+  <a href="{{ url_for('main.batch') }}" class="card explore-card">
+    <h3>Batch CSV</h3>
+    <p style="color: var(--muted); font-size: 0.88rem; margin: 0;">
+      Upload any CSV (even with missing values or 'tbd'), validate schema, and export scored results.
+    </p>
+  </a>
+  <a href="{{ url_for('main.experiments') }}" class="card explore-card">
+    <h3>Experiments (E01–E09)</h3>
+    <p style="color: var(--muted); font-size: 0.88rem; margin: 0;">
+      Controlled experiments across imputation, outliers, scaling, PCA, tuning, AdaBoost, and clustering.
+    </p>
+  </a>
+</div>
+{% endblock %}

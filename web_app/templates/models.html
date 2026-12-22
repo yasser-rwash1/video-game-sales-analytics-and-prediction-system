@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+{% block title %}Models — GameSales AI{% endblock %}
+
+{% block content %}
+<div class="section-header">
+  <h1>Trained Models &amp; Leaderboard</h1>
+  <p>5-Fold Cross-Validation tuning results, test-set evaluation metrics, inference timing, and diagnostic figures.</p>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <span class="badge badge-blue">Best Regressor (5-Fold CV)</span>
+    <h2 style="margin: 8px 0 10px;">{{ best_reg_name }}</h2>
+    <div style="display: flex; gap: 24px; flex-wrap: wrap;">
+      <div><small style="color: var(--muted);">Test RMSE</small><br><strong>{{ best_reg_row.RMSE }}</strong></div>
+      <div><small style="color: var(--muted);">Test MAE</small><br><strong>{{ best_reg_row.MAE }}</strong></div>
+      <div><small style="color: var(--muted);">Test R&sup2;</small><br><strong>{{ best_reg_row.R2 }}</strong></div>
+      <div><small style="color: var(--muted);">Size</small><br><strong>{{ best_reg_row.Model_Size_KB }} KB</strong></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <span class="badge badge-green">Best Classifier (5-Fold CV)</span>
+    <h2 style="margin: 8px 0 10px;">{{ best_clf_name }}</h2>
+    <div style="display: flex; gap: 24px; flex-wrap: wrap;">
+      <div><small style="color: var(--muted);">Test ROC-AUC</small><br><strong>{{ best_clf_row.ROC_AUC }}</strong></div>
+      <div><small style="color: var(--muted);">Test Accuracy</small><br><strong>{{ best_clf_row.Accuracy }}</strong></div>
+      <div><small style="color: var(--muted);">Test F1</small><br><strong>{{ best_clf_row.F1 }}</strong></div>
+      <div><small style="color: var(--muted);">Size</small><br><strong>{{ best_clf_row.Model_Size_KB }} KB</strong></div>
+    </div>
+  </div>
+</div>
+
+<div class="card" style="margin-bottom: 24px;">
+  <h3>Regression Models Leaderboard (Target: Global_Sales)</h3>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Model</th>
+          <th>Setting</th>
+          <th>MAE</th>
+          <th>MSE</th>
+          <th>RMSE</th>
+          <th>R&sup2;</th>
+          <th>Train (s)</th>
+          <th>Predict (s)</th>
+          <th>Size (KB)</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in reg_rows %}
+        <tr>
+          <td><strong>{{ r.Model }}</strong></td>
+          <td><span class="badge badge-slate">{{ r.Setting }}</span></td>
+          <td>{{ r.MAE }}</td>
+          <td>{{ r.MSE }}</td>
+          <td>{{ r.RMSE }}</td>
+          <td>{{ r.R2 }}</td>
+          <td>{{ r.Train_Time_Sec }}</td>
+          <td>{{ r.Predict_Time_Sec }}</td>
+          <td>{{ r.Model_Size_KB }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card" style="margin-bottom: 24px;">
+  <h3>Classification Models Leaderboard (Target: Is_Hit &ge; 0.5M)</h3>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Model</th>
+          <th>Setting</th>
+          <th>Accuracy</th>
+          <th>Precision</th>
+          <th>Recall</th>
+          <th>F1</th>
+          <th>Specificity</th>
+          <th>ROC-AUC</th>
+          <th>Train (s)</th>
+          <th>Size (KB)</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in clf_rows %}
+        <tr>
+          <td><strong>{{ r.Model }}</strong></td>
+          <td><span class="badge badge-slate">{{ r.Setting }}</span></td>
+          <td>{{ r.Accuracy }}</td>
+          <td>{{ r.Precision }}</td>
+          <td>{{ r.Recall }}</td>
+          <td>{{ r.F1 }}</td>
+          <td>{{ r.Specificity }}</td>
+          <td>{{ r.ROC_AUC }}</td>
+          <td>{{ r.Train_Time_Sec }}</td>
+          <td>{{ r.Model_Size_KB }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card" style="margin-bottom: 24px;">
+  <h3>Best Tuned Hyperparameters (5-Fold CV)</h3>
+  <pre class="code-box">{{ hyperparams | tojson(indent=2) }}</pre>
+</div>
+
+<h2 style="margin-bottom: 14px;">Diagnostic Figures</h2>
+<div class="grid-2">
+  {% for title, fname in available_figs %}
+  <div class="card">
+    <h4 style="margin-top: 0;">{{ title }}</h4>
+    <img src="{{ url_for('main.serve_figure', filename=fname) }}" alt="{{ title }}" style="width: 100%; border-radius: 8px;" />
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

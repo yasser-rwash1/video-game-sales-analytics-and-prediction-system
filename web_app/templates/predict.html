@@ -1,0 +1,170 @@
+{% extends "base.html" %}
+{% block title %}Predict One Game — GameSales AI{% endblock %}
+
+{% block content %}
+<div class="section-header">
+  <h1>Single Game Prediction</h1>
+  <p>Enter release &amp; reception metadata to predict Global Sales, Hit probability, and Market Cluster using saved models.</p>
+</div>
+
+<div class="grid-2" style="align-items: start;">
+  <div class="card">
+    <h3>Game Input Features</h3>
+    <form method="POST" id="predict-form">
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="Platform">Platform</label>
+          <select name="Platform" id="Platform">
+            {% for opt in options.platforms %}
+            <option value="{{ opt }}" {% if opt == form_data.Platform %}selected{% endif %}>{{ opt }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="Year_of_Release">Year of Release</label>
+          <input type="number" name="Year_of_Release" id="Year_of_Release" min="1980" max="2016" step="1" value="{{ form_data.Year_of_Release | int }}" />
+        </div>
+        <div class="form-group">
+          <label for="Genre">Genre</label>
+          <select name="Genre" id="Genre">
+            {% for opt in options.genres %}
+            <option value="{{ opt }}" {% if opt == form_data.Genre %}selected{% endif %}>{{ opt }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="Rating">ESRB Rating</label>
+          <select name="Rating" id="Rating">
+            {% for opt in options.ratings %}
+            <option value="{{ opt }}" {% if opt == form_data.Rating %}selected{% endif %}>{{ opt }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="Publisher">Publisher</label>
+          <select name="Publisher" id="Publisher">
+            {% for opt in options.publishers %}
+            <option value="{{ opt }}" {% if opt == form_data.Publisher %}selected{% endif %}>{{ opt }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="Developer">Developer</label>
+          <select name="Developer" id="Developer">
+            {% for opt in options.developers %}
+            <option value="{{ opt }}" {% if opt == form_data.Developer %}selected{% endif %}>{{ opt }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="Critic_Score">Critic Score (0–100)</label>
+          <input type="number" name="Critic_Score" id="Critic_Score" min="0" max="100" step="1" value="{{ form_data.Critic_Score }}" />
+        </div>
+        <div class="form-group">
+          <label for="Critic_Count">Critic Count</label>
+          <input type="number" name="Critic_Count" id="Critic_Count" min="0" max="200" step="1" value="{{ form_data.Critic_Count | int }}" />
+        </div>
+        <div class="form-group">
+          <label for="User_Score">User Score (0–10)</label>
+          <input type="number" name="User_Score" id="User_Score" min="0" max="10" step="0.1" value="{{ form_data.User_Score }}" />
+        </div>
+        <div class="form-group">
+          <label for="User_Count">User Count</label>
+          <input type="number" name="User_Count" id="User_Count" min="0" max="20000" step="10" value="{{ form_data.User_Count | int }}" />
+        </div>
+        <div class="form-group">
+          <label for="reg_choice">Regression Model</label>
+          <select name="reg_choice" id="reg_choice">
+            {% for opt in options.reg_models %}
+            <option value="{{ opt }}" {% if opt == form_data.reg_choice %}selected{% endif %}>{{ opt }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="clf_choice">Classification Model</label>
+          <select name="clf_choice" id="clf_choice">
+            {% for opt in options.clf_models %}
+            <option value="{{ opt }}" {% if opt == form_data.clf_choice %}selected{% endif %}>{{ opt }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group" style="margin-top: 14px;">
+        <label for="threshold">Hit Decision Threshold: <strong id="thr-val">{{ "%.2f"|format(form_data.threshold) }}</strong></label>
+        <input type="range" name="threshold" id="threshold" min="0.10" max="0.90" step="0.05" value="{{ form_data.threshold }}" oninput="document.getElementById('thr-val').innerText = parseFloat(this.value).toFixed(2)" />
+      </div>
+
+      <div style="display: flex; gap: 10px; margin-top: 18px; flex-wrap: wrap;">
+        <button type="submit" class="btn btn-primary">Predict Sales &amp; Hit</button>
+        <button type="button" class="btn btn-outline" onclick="fillExample()">Fill Hit Example</button>
+        <a href="{{ url_for('main.predict') }}" class="btn btn-outline">Reset</a>
+      </div>
+    </form>
+  </div>
+
+  <div>
+    {% if result %}
+    <div class="grid-2" style="margin-bottom: 16px;">
+      <div class="card kpi-card">
+        <div class="kpi-label">Predicted Global Sales</div>
+        <div class="kpi-val">{{ "%.2f"|format(result.Predicted_Global_Sales_M) }} M</div>
+        <div class="kpi-sub">Units worldwide</div>
+      </div>
+      <div class="card kpi-card">
+        <div class="kpi-label">Hit Classification (&ge; 0.5M)</div>
+        <div class="kpi-val">
+          {% if result.Predicted_Is_Hit == 1 %}
+          <span class="badge badge-green" style="font-size: 1rem;">HIT</span>
+          {% else %}
+          <span class="badge badge-red" style="font-size: 1rem;">NON-HIT</span>
+          {% endif %}
+        </div>
+        <div class="kpi-sub">{{ "%.1f"|format(result.Hit_Probability * 100) }}% Hit Probability</div>
+      </div>
+      <div class="card kpi-card">
+        <div class="kpi-label">Engineered Game Age</div>
+        <div class="kpi-val">{{ result.Game_Age | int }} yrs</div>
+        <div class="kpi-sub">2026 - Year_of_Release</div>
+      </div>
+      <div class="card kpi-card">
+        <div class="kpi-label">Engineered Score Diff</div>
+        <div class="kpi-val">{{ "%.1f"|format(result.Score_Diff) }}</div>
+        <div class="kpi-sub">Critic_Score - 10 &times; User_Score</div>
+      </div>
+    </div>
+
+    <div class="alert-info" style="margin-bottom: 16px;">
+      <strong>Assigned Cluster #{{ result.Cluster_ID }}: {{ result.Cluster_Name }}</strong>
+      <p style="margin: 6px 0 0; font-size: 0.9rem;">{{ result.Cluster_Description }}</p>
+    </div>
+
+    <div class="card">
+      <div id="pca-plot" style="width:100%; height:390px;"></div>
+    </div>
+    <script>
+      const pcaFig = {{ pca_json | safe }};
+      Plotly.newPlot("pca-plot", pcaFig.data, pcaFig.layout, { responsive: true });
+    </script>
+    {% else %}
+    <div class="card">
+      <h3>Ready to Predict</h3>
+      <p style="color: var(--muted);">
+        Fill out the form on the left and click <strong>Predict Sales &amp; Hit</strong> to run inference through the saved
+        preprocessing pipeline, regression model, classification model, and K-Means++ clustering model.
+      </p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<script>
+function fillExample() {
+  document.getElementById("Year_of_Release").value = 2013;
+  document.getElementById("Critic_Score").value = 92;
+  document.getElementById("Critic_Count").value = 75;
+  document.getElementById("User_Score").value = 8.7;
+  document.getElementById("User_Count").value = 2400;
+}
+</script>
+{% endblock %}
